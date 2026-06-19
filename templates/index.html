@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>가계도 앱</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="app">
+        <header class="toolbar">
+            <h1>가계도</h1>
+            <div class="menu">
+                <button id="btn-add-node">노드 추가</button>
+                <button id="btn-set-root">기준 노드 지정</button>
+                <button id="btn-layout">정렬</button>
+                <button id="btn-save">CSV 저장</button>
+                <button id="btn-load">CSV 불러오기</button>
+                <input type="file" id="file-load" accept=".csv" hidden>
+            </div>
+            <div class="status">
+                <span id="root-node-label">기준 노드: 없음</span>
+            </div>
+        </header>
+
+        <main id="canvas-wrapper">
+            <div id="canvas" tabindex="0">
+                <svg id="relation-layer"></svg>
+                <div id="node-layer"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 관계 종류 선택 모달 -->
+    <div id="relation-modal" class="modal hidden">
+        <div class="modal-content relation-modal-content">
+            <h2>관계 종류 선택</h2>
+            <div class="relation-buttons">
+                <button class="relation-btn" data-type="spouse">부부</button>
+                <button class="relation-btn" data-type="sibling">형제</button>
+                <button class="relation-btn" data-type="parent-child">부모-자식</button>
+            </div>
+            <button id="btn-relation-cancel" class="secondary">취소</button>
+        </div>
+    </div>
+
+    <!-- 노드 수정 모달 -->
+    <div id="edit-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>노드 정보 수정</h2>
+            <label>
+                사진
+                <input type="file" id="edit-photo" accept="image/*">
+            </label>
+            <div id="edit-photo-preview"></div>
+            <label>
+                이름
+                <input type="text" id="edit-name" placeholder="이름">
+            </label>
+            <label>
+                호칭 (기준 노드 관점 자동 계산, 원본값 입력)
+                <input type="text" id="edit-nickname" placeholder="호칭">
+            </label>
+            <label>
+                성별
+                <select id="edit-gender">
+                    <option value="male">남</option>
+                    <option value="female">여</option>
+                </select>
+            </label>
+            <label>
+                전화번호
+                <input type="text" id="edit-phone" placeholder="전화번호">
+            </label>
+            <label>
+                생년월일
+                <input type="date" id="edit-birthdate">
+            </label>
+            <div class="modal-actions">
+                <button id="btn-edit-save">저장</button>
+                <button id="btn-edit-cancel">취소</button>
+                <button id="btn-edit-delete" class="danger">노드 삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
