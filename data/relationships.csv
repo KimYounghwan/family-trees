@@ -1,0 +1,7 @@
+id,from_node_id,to_node_id,relation_type,is_spouse
+a3009f17-d12f-497b-9e85-b6b174b6de57,cb80fd86-fa12-493c-97ec-4d1de0036c92,cb04616b-9add-4d33-8dab-b25dc2ae6bb6,couple,true
+15fe0c60-27b7-4739-aa4a-09df2f3044b8,cb80fd86-fa12-493c-97ec-4d1de0036c92,e890fbc0-8d79-4c38-98c7-b909e6bf8468,parent_child,false
+949e52d4-3f54-4f73-8bea-acf7be435338,e890fbc0-8d79-4c38-98c7-b909e6bf8468,41abda88-bbd3-42b8-acbd-f00b076b1cef,couple,true
+e7c4e421-1e5c-4da3-bfac-847c6fac075f,e890fbc0-8d79-4c38-98c7-b909e6bf8468,acdc9fc0-48fa-4ec0-826f-a7ada691195d,parent_child,false
+d7bdb886-72e2-4c8d-a5b4-de7f0fb7c791,e890fbc0-8d79-4c38-98c7-b909e6bf8468,8ab6665c-64ff-41e9-8199-dd9160226a64,parent_child,false
+9a55430e-9962-47ae-ba7c-7c6bd5bf92cc,acdc9fc0-48fa-4ec0-826f-a7ada691195d,8ab6665c-64ff-41e9-8199-dd9160226a64,sibling,false

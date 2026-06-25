@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가계도 앱</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="app">
+        <header class="toolbar">
+            <h1>가계도</h1>
+            <button id="btn-add-node">노드 추가</button>
+            <button id="btn-save">CSV 저장</button>
+            <button id="btn-export">CSV Export</button>
+            <input type="file" id="file-import" accept=".csv" style="display:none">
+            <button id="btn-import">CSV Import</button>
+            <label for="select-base-node">기준 노드:</label>
+            <select id="select-base-node">
+                <option value="">선택</option>
+            </select>
+        </header>
+
+        <main id="canvas-container">
+            <svg id="relation-layer"></svg>
+            <div id="nodes-layer"></div>
+        </main>
+    </div>
+
+    <!-- 노드 컨텍스트 메뉴 -->
+    <div id="node-context-menu" class="context-menu hidden">
+        <button id="ctx-edit">수정</button>
+        <button id="ctx-connect">연결</button>
+        <button id="ctx-delete" class="danger">삭제</button>
+    </div>
+
+    <!-- 연결 모달 -->
+    <div id="connect-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>노드 연결</h2>
+            <form id="connect-form">
+                <label>관계 종류</label>
+                <select id="connect-relation">
+                    <option value="parent">내가 부모</option>
+                    <option value="child">내가 자식</option>
+                </select>
+                <label>연결할 노드</label>
+                <select id="connect-target" required>
+                    <option value="">선택</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="submit">연결</button>
+                    <button type="button" id="btn-connect-cancel">취소</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 노드 추가/편집 모달 -->
+    <div id="node-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title">노드 추가</h2>
+            <form id="node-form">
+                <input type="hidden" id="node-id">
+                <label>사진</label>
+                <input type="file" id="node-photo" accept="image/*">
+                <img id="photo-preview" class="photo-preview" src="" alt="미리보기">
+                <label>이름</label>
+                <input type="text" id="node-name" required>
+                <label>호칭</label>
+                <input type="text" id="node-nickname">
+                <label>성별</label>
+                <select id="node-gender">
+                    <option value="male">남</option>
+                    <option value="female">여</option>
+                </select>
+                <label>전화번호</label>
+                <input type="text" id="node-phone">
+                <label>생년월일</label>
+                <input type="date" id="node-birthdate">
+                <div class="modal-actions">
+                    <button type="submit">저장</button>
+                    <button type="button" id="btn-cancel">취소</button>
+                    <button type="button" id="btn-delete" class="danger">삭제</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

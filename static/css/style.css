@@ -1,0 +1,298 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: #f5f5f5;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #ddd;
+    z-index: 100;
+}
+
+.toolbar h1 {
+    font-size: 18px;
+    margin-right: auto;
+}
+
+.toolbar button,
+.toolbar select {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.toolbar button:hover {
+    background: #f0f0f0;
+}
+
+#canvas-container {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #fafafa;
+    cursor: grab;
+}
+
+#canvas-container:active {
+    cursor: grabbing;
+}
+
+#relation-layer,
+#nodes-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#nodes-layer {
+    pointer-events: auto;
+}
+
+.node {
+    position: absolute;
+    width: 120px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    user-select: none;
+    cursor: pointer;
+}
+
+.node-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ddd;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.node:hover .node-photo {
+    border-color: #4a90d9;
+}
+
+.node-name {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+
+.node-nickname {
+    font-size: 12px;
+    color: #666;
+}
+
+.node.active .node-photo {
+    border-color: #4a90d9;
+}
+
+.connection-point {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #4a90d9;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    cursor: crosshair;
+    display: none;
+    z-index: 10;
+}
+
+.node.active .connection-point {
+    display: block;
+}
+
+.connection-point.left {
+    top: 50%;
+    left: -10px;
+    transform: translateY(-50%);
+}
+
+.connection-point.right {
+    top: 50%;
+    right: -10px;
+    transform: translateY(-50%);
+}
+
+.connection-point.bottom {
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.connection-point.dragging {
+    background: #ff6b6b;
+}
+
+.temp-line,
+.relation-line {
+    stroke: #999;
+    stroke-width: 2;
+    fill: none;
+}
+
+.relation-line.couple {
+    stroke: #333;
+    stroke-width: 2;
+}
+
+.relation-line.friend {
+    stroke: #4caf50;
+}
+
+.relation-line.parent-child {
+    stroke: #333;
+    stroke-width: 2;
+}
+
+.relation-label {
+    font-size: 11px;
+    fill: #666;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 24px;
+    border-radius: 8px;
+    width: 360px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+.modal-content label {
+    display: block;
+    margin: 12px 0 4px;
+    font-size: 13px;
+    color: #555;
+}
+
+.modal-content input,
+.modal-content select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.photo-preview {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: 8px;
+    border: 1px solid #ddd;
+    display: none;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.modal-actions button[type="submit"] {
+    background: #4a90d9;
+    color: #fff;
+    border-color: #4a90d9;
+}
+
+.modal-actions button.danger {
+    background: #e74c3c;
+    color: #fff;
+    border-color: #e74c3c;
+}
+
+/* 컨텍스트 메뉴 */
+.context-menu {
+    position: absolute;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    min-width: 100px;
+}
+
+.context-menu.hidden {
+    display: none;
+}
+
+.context-menu button {
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.context-menu button:hover {
+    background: #f0f0f0;
+}
+
+.context-menu button.danger {
+    color: #e74c3c;
+}
