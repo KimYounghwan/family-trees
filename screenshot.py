@@ -34,21 +34,18 @@ async def main():
             await page.screenshot(path='family_tree.png', full_page=False)
             print('Screenshot saved: family_tree.png')
 
-            # 노드 클릭 후 컨텍스트 메뉴 스크린샷
-            await page.click('.node')
-            await asyncio.sleep(0.3)
-            await page.screenshot(path='family_tree_context_menu.png', full_page=False)
-            print('Screenshot saved: family_tree_context_menu.png')
+            # 노드 추가 모달 열고 친구 노드 추가 (아버지 기준 정렬)
+            await page.click('#btn-add-node')
+            await page.wait_for_selector('#node-modal:not(.hidden)')
+            await page.fill('#node-name', '김친구')
+            await page.fill('#node-nickname', '친구')
+            await page.select_option('#node-align', label='아버지 (홍판서)')
+            await page.click('#node-form button[type="submit"]')
+            await page.wait_for_selector('#node-modal.hidden', state='hidden')
+            await asyncio.sleep(0.5)
 
-            # 연결 모달 스크린샷
-            await page.click('#ctx-connect')
-            await asyncio.sleep(0.3)
-            await page.screenshot(path='family_tree_connect_modal.png', full_page=False)
-            print('Screenshot saved: family_tree_connect_modal.png')
-
-            # SVG 라인 개수 확인
-            lines = await page.query_selector_all('#relation-layer line')
-            print(f'SVG line count: {len(lines)}')
+            await page.screenshot(path='family_tree_with_friend.png', full_page=False)
+            print('Screenshot saved: family_tree_with_friend.png')
 
             await browser.close()
     finally:

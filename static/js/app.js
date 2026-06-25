@@ -312,8 +312,11 @@ function render() {
 function renderNodes() {
     nodesLayer.innerHTML = '';
     state.nodes.forEach(node => {
+        const isFriend = node.nickname === '친구';
         const el = document.createElement('div');
-        el.className = 'node' + (state.selectedNodeId === node.id ? ' active' : '');
+        el.className = 'node' +
+            (state.selectedNodeId === node.id ? ' active' : '') +
+            (isFriend ? ' friend' : '');
         const pos = toScreen(node.x, node.y);
         el.style.left = pos.x + 'px';
         el.style.top = pos.y + 'px';
@@ -561,6 +564,9 @@ function openModal(nodeId = null) {
     modal.classList.remove('hidden');
     const title = document.getElementById('modal-title');
     const preview = document.getElementById('photo-preview');
+    const alignGroup = document.getElementById('align-group');
+    const alignSelect = document.getElementById('node-align');
+
     if (nodeId) {
         const node = getNodeById(nodeId);
         title.textContent = '노드 편집';
@@ -576,11 +582,20 @@ function openModal(nodeId = null) {
         } else {
             preview.style.display = 'none';
         }
+        alignGroup.style.display = 'none';
     } else {
         title.textContent = '노드 추가';
         nodeForm.reset();
         document.getElementById('node-id').value = '';
         preview.style.display = 'none';
+        alignGroup.style.display = 'block';
+        alignSelect.innerHTML = '<option value="">없음</option>';
+        state.nodes.forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n.id;
+            opt.textContent = n.nickname ? `${n.nickname} (${n.name})` : (n.name || '이름없음');
+            alignSelect.appendChild(opt);
+        });
     }
 }
 
@@ -617,10 +632,26 @@ nodeForm.addEventListener('submit', async e => {
         await API.updateNode(id, node);
     } else {
         const center = getCenter();
+        let x = center.x;
+        let y = center.y;
+
+        const alignId = document.getElementById('node-align').value;
+        if (alignId) {
+            const alignNode = getNodeById(alignId);
+            if (alignNode) {
+                y = parseFloat(alignNode.y);
+                const sameLineNodes = state.nodes.filter(n => Math.abs(parseFloat(n.y) - y) < 10);
+                const maxX = sameLineNodes.length > 0
+                    ? Math.max(...sameLineNodes.map(n => parseFloat(n.x)))
+                    : parseFloat(alignNode.x);
+                x = maxX + 160;
+            }
+        }
+
         const newNode = {
             ...nodeData,
-            x: center.x,
-            y: center.y
+            x,
+            y
         };
         const created = await API.createNode(newNode);
         state.nodes.push(created);

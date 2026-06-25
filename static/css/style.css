@@ -109,6 +109,10 @@ html, body {
     color: #666;
 }
 
+.node.friend {
+    transform: translate(-50%, -50%) scale(0.5);
+}
+
 .node.active .node-photo {
     border-color: #4a90d9;
 }

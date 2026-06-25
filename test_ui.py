@@ -114,6 +114,43 @@ async def run_tests():
             assert download.suggested_filename in ['nodes.csv', 'relationships.csv']
             print(f'   OK: export triggered ({download.suggested_filename})')
 
+            # 11. 노드 추가 시 정렬 기준 선택 상자 확인
+            print('11. 노드 추가 시 정렬 기준 선택 상자')
+            await page.click('#btn-add-node')
+            await page.wait_for_selector('#node-modal:not(.hidden)')
+            align_select = await page.query_selector('#node-align')
+            assert align_select is not None
+            options = await align_select.query_selector_all('option')
+            assert len(options) > 1  # '없음' + 기존 노드들
+            print(f'   OK: {len(options)} alignment options')
+
+            # 12. 정렬 기준 '아버지'로 새 노드 추가
+            print('12. 정렬 기준으로 새 노드 추가')
+            await page.fill('#node-name', '테스트친구')
+            await page.fill('#node-nickname', '친구')
+            await page.select_option('#node-align', label='아버지 (홍판서)')
+            align_value = await page.input_value('#node-align')
+            print(f'   selected align: {align_value}')
+            await page.click('#node-form button[type="submit"]')
+            await page.wait_for_selector('#node-modal.hidden', state='hidden')
+            await asyncio.sleep(0.5)
+
+            # 아버지 노드의 y좌표 확인
+            father_node = page.locator('.node:has-text("홍판서")').first
+            friend_node = page.locator('.node:has-text("테스트친구")').first
+            father_box = await father_node.bounding_box()
+            friend_box = await friend_node.bounding_box()
+            father_center_y = father_box['y'] + father_box['height'] / 2
+            friend_center_y = friend_box['y'] + friend_box['height'] / 2
+            print(f'   father center y: {father_center_y}, friend center y: {friend_center_y}')
+            assert abs(father_center_y - friend_center_y) < 5, 'Should be aligned with father'
+            print('   OK: new node aligned with father')
+
+            # 13. 친구 노드는 50% 크기
+            print('13. 친구 노드 크기 50%')
+            assert friend_box['width'] < father_box['width'] * 0.7, 'Friend node should be smaller'
+            print(f'   OK: friend node size reduced ({friend_box["width"]} vs {father_box["width"]})')
+
             await browser.close()
             print('\n모든 UI 테스트 통과')
     finally:
